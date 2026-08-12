@@ -7,7 +7,8 @@ from alembic import context
 from app.core.config import settings
 
 from app.models.user_models import User
-from app.models.project_models import Project
+from app.models.project_models import Project, ProjectVersion
+from app.models.defect_models import Defect, DefectAttachment, DefectComment, DefectHistory
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

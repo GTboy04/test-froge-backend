@@ -1,4 +1,4 @@
-from sqlalchemy import Boolean, Integer, String, Text,ForeignKey
+from sqlalchemy import Boolean, Integer, String, Text,ForeignKey, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column,relationship
 
 from app.models.base import BaseModel
@@ -50,4 +50,59 @@ class Project(BaseModel):
     creator:Mapped["User"] = relationship(
         "User",
         foreign_keys=[creator_id]
+    )
+
+
+class ProjectVersion(BaseModel):
+    """
+        项目版本表
+    """
+
+    __tablename__ = "project_version"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "project_id",
+            "code",
+            name="uq_project_version_project_code"
+        ),
+    )
+
+    project_id:Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("project.id"),
+        nullable=False,
+        index=True,
+        comment="所属项目ID"
+    )
+
+    name:Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        comment="版本名称"
+    )
+
+    code:Mapped[str] = mapped_column(
+        String(100),
+        nullable=False,
+        comment="版本编码"
+    )
+
+    description:Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+        comment="版本描述"
+    )
+
+    status: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=1,
+        index=True,
+        comment="版本状态 1启用 0关闭",
+    )
+
+    project:Mapped["Project"] = relationship(
+        "Project",
+        foreign_keys=[project_id]
     )
