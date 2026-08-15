@@ -40,3 +40,8 @@ class UserResponse(BaseSchemas):
 
     status: int | None = None
 
+class SimpleUserResponse(BaseSchemas):
+
+    id:int | None = None
+
+    username:str | None = None

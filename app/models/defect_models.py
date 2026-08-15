@@ -30,6 +30,18 @@ class DefectStatusEnum(IntEnum):
 
     """
         缺陷状态
+
+        NEW = 1
+
+        ASSIGNED = 2
+
+        PROCESSING = 3
+
+        PENDING_VERIFICATION = 4
+
+        FIXED = 5
+
+        CLOSED = 6
     """
     NEW = 1
     ASSIGNED = 2
@@ -48,7 +60,7 @@ class PriorityEnum(IntEnum):
     P2 = 2
     P3 = 3
 
-class ServerityEnum(IntEnum):
+class SerivityEnum(IntEnum):
 
     """
         严重程度
@@ -65,8 +77,10 @@ class Defect(BaseModel):
         缺陷管理表
         一个项目对应多个缺陷
     """
-
+    # ---------------------------------- 表名 表配置 ---------------------------------- #
     __tablename__ = "defect"
+
+    # ------------------------------------ 字段 ------------------------------------ #
 
     project_id:Mapped[int] = mapped_column(
         Integer,
@@ -97,7 +111,7 @@ class Defect(BaseModel):
         comment="缺陷描述"
     )
 
-    # 由项目前缀+版本前缀+缺陷编号 自动填入
+    # 项目前缀+BUG+序号
     code:Mapped[str] = mapped_column(
         String(100),
         nullable=False,
@@ -143,12 +157,45 @@ class Defect(BaseModel):
         comment="优先级"
     )
 
-    serivity:Mapped[ServerityEnum] = mapped_column(
+    serivity:Mapped[SerivityEnum] = mapped_column(
         Integer,
         nullable=True,
         comment="严重程度"
     )
 
+
+
+
+
+    creator_id:Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("user.id"),
+        nullable=False,
+        index=True,
+        comment="创建人ID"
+    )
+
+
+
+    assignee_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("user.id"),
+        nullable=True,
+        index=True,
+        comment="负责人ID",
+    )
+
+    # ------------------------------------ 关系 ------------------------------------ #
+
+    assignee: Mapped["User"] = relationship(
+        "User",
+        foreign_keys=[assignee_id]
+    )
+
+    creator:Mapped["User"] = relationship(
+        "User",
+        foreign_keys=[creator_id]
+    )
 
     project:Mapped["Project"] = relationship(
         "Project",
@@ -160,31 +207,10 @@ class Defect(BaseModel):
         foreign_keys=[version_id]
     )
 
-
-    creator_id:Mapped[int] = mapped_column(
-        Integer,
-        ForeignKey("user.id"),
-        nullable=False,
-        index=True,
-        comment="创建人ID"
-    )
-
-    creator:Mapped["User"] = relationship(
-        "User",
-        foreign_keys=[creator_id]
-    )
-
-    assignee_id: Mapped[int | None] = mapped_column(
-        Integer,
-        ForeignKey("user.id"),
-        nullable=True,
-        index=True,
-        comment="负责人ID",
-    )
-
-    assignee: Mapped["User"] = relationship(
-        "User",
-        foreign_keys=[assignee_id]
+    defect_attachements:Mapped[list["DefectAttachment"]] = relationship(
+        "DefectAttachment",
+        back_populates="defect",
+        cascade="all, delete-orphan",
     )
 
 
@@ -209,17 +235,18 @@ class DefectAttachment(BaseModel):
         comment="原始文件名称",
     )
 
-    file_path: Mapped[str] = mapped_column(
-        String(500),
+    object_name:Mapped[str] = mapped_column(
+        String(255),
         nullable=False,
-        comment="文件存储路径",
+        comment="minio对象名称"
     )
 
-    file_url: Mapped[str | None] = mapped_column(
-        String(500),
-        nullable=True,
-        comment="文件访问地址",
+    bucket_name:Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+        comment="minio桶名称"
     )
+
 
     file_type: Mapped[str | None] = mapped_column(
         String(100),
@@ -240,9 +267,17 @@ class DefectAttachment(BaseModel):
         comment="上传人ID",
     )
 
+    etag:Mapped[str] = mapped_column(
+        String(255),
+        nullable=True,
+        comment="minio对象etag"
+    )
+
     defect: Mapped["Defect"] = relationship(
         "Defect",
-        foreign_keys=[defect_id]
+        foreign_keys=[defect_id],
+        back_populates="defect_attachements"
+        
     )
 
     uploader: Mapped["User"] = relationship(

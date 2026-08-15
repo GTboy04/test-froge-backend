@@ -18,6 +18,14 @@ class Project(BaseModel):
 
     __tablename__ = "project"
 
+    __table_args__ = (
+        UniqueConstraint(
+            "id",
+            "defect_count",
+            name="uq_project_defect_count"
+        ),
+    )
+
     name:Mapped[str] = mapped_column(
         String(100),nullable=False,comment="项目名称"
     )
@@ -52,6 +60,14 @@ class Project(BaseModel):
         foreign_keys=[creator_id]
     )
 
+    defect_count: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False,
+        default=0,
+        comment="缺陷数量"
+    )
+
+
 
 class ProjectVersion(BaseModel):
     """
@@ -85,7 +101,7 @@ class ProjectVersion(BaseModel):
     code:Mapped[str] = mapped_column(
         String(100),
         nullable=False,
-        comment="版本编码"
+        comment="版本编码 V 1.0"
     )
 
     description:Mapped[str | None] = mapped_column(

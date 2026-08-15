@@ -16,6 +16,11 @@ class Settings(BaseSettings):
 
     API_PREFIX:str
 
+    MINIO_URL:str
+    MINIO_ACCOUNT:str
+    MINIO_PASSWORD:str
+    MINIO_BUCKET:str
+
     @property
     def DATABASE_URL(self) -> str:
 
@@ -48,10 +53,12 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings():
-    settings = Settings()
+    settings = Settings() # type: ignore
 
-    print(f"Database URL: {settings.DATABASE_URL}")
-    print(f"Alembic URL: {settings.ALEMBIC_URL}")
+    # print(f"Database URL: {settings.DATABASE_URL}")
+    # print(f"Alembic URL: {settings.ALEMBIC_URL}")
+
+    # print(f"Minio URL: {settings.MINIO_URL}")
     return settings
 
 settings = get_settings()

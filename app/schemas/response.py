@@ -29,6 +29,8 @@ class PageInfo[T](BaseModel):
 
     total:int = Field(default=0,description="总数量")
 
-class PageResponse(BaseListResponse):
-
+class PageResponse[T](BaseListResponse[T]):
+    """
+    分页返回
+    """
     pagination:PageInfo = Field(default_factory=PageInfo,description="分页信息")

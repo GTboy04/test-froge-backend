@@ -59,7 +59,7 @@ async def login(login_form:Annotated[LoginRequest,Depends(get_login_form)],db:As
 
 
 
-@router.post("/register",response_model=DataResponse)
+@router.post("/register",response_model=DataResponse[UserResponse])
 async def register(register:RegisterRequest,db:AsyncSession = Depends(get_db)):
 
     try:
