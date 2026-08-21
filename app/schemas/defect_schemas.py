@@ -32,7 +32,7 @@ class DefectAttachments(BaseSchemas):
 
     bucket_name: str = Field(default="", description="minio存储桶名")
 
-    url:str = Field(default="",description="文件url")
+    url:str | None = Field(default=None,description="文件url")
 
 
 # ------------------------------ DEFECT_SCHEMAS ------------------------------ #
@@ -71,7 +71,7 @@ class DefectCreateRequest(BaseSchemas):
         ..., ge=1, le=2, description="缺陷归属:\n 1前端\n 2后端"
     )
 
-    assignee_id: int = Field(ge=1, description="指派人ID")
+    assignee_id: int | None = Field(default=None, ge=1, description="指派人ID")
 
     description: str = Field(default="", description="缺陷描述")
 
@@ -81,7 +81,7 @@ class DefectCreateRequest(BaseSchemas):
 
     actual_result: str = Field(default="", description="实际结果")
 
-    defect_attachments: list[DefectAttachments] = Field(
+    defect_attachments: list[DefectAttachments] | list = Field(
         default_factory=list[DefectAttachments], description="缺陷附件"
     )
 
@@ -112,11 +112,11 @@ class DefectResponse(BaseSchemas):
 
     status:DefectStatusEnum = Field(default=...,ge=1,le=6,description="缺陷状态: \n 1新建\n 2已分配\n 3处理中\n 4待验证\n 5已修复\n 6已关闭")
 
-    reproduce_steps:str = Field(default="",description="复现步骤")
+    reproduce_steps:str | None = Field(default=None,description="复现步骤")
 
-    expect_result:str = Field(default="",description="预期结果")
+    expect_result:str | None = Field(default=None,description="预期结果")
 
-    actual_result:str = Field(default="",description="实际结果")
+    actual_result:str|None = Field(default=None,description="实际结果")
 
     # creator_id:int = Field(default=...,ge=1,description="创建人ID")
 
@@ -139,3 +139,14 @@ class DefectResponse(BaseSchemas):
     @field_serializer("created_at","updated_at")
     def serialize_date_time(self, value: datetime) -> str:
         return value.astimezone(SHANGHAI_TZ).strftime("%Y-%m-%d %H:%M:%S")
+
+    
+class CountResponse(BaseSchemas):
+
+    total_count:int = Field(default=...,ge=0,description="缺陷总数")
+
+    pending_count:int = Field(default=...,ge=0,description="待处理缺陷数")
+
+    verify_count:int = Field(default=...,ge=0,description="待验证缺陷数")
+
+    fix_count:int = Field(default=...,ge=0,description="已解决缺陷数")

@@ -1,23 +1,16 @@
 from contextlib import asynccontextmanager
-from tkinter.messagebox import RETRY
 
+from asyncpg.exceptions import NotNullViolationError
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
 from app.api.v1.api import api_router
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.middleware.cors import CORSMiddleware
-
 from app.core.config import settings
-
-from app.utils.response import error_response
-
-from fastapi import status
-
 from app.core.exception import BizException
-
-from asyncpg.exceptions import NotNullViolationError
+from app.utils.response import error_response
 
 
 # ==================== 初始化 ====================

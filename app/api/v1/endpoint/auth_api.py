@@ -72,6 +72,9 @@ async def register(register:RegisterRequest,db:AsyncSession = Depends(get_db)):
         return error_response(message="注册失败",code=500,status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,errors=[str(exc)])
 
 
+@router.post("/refresh",response_model=DataResponse[Token])
+async def refresh_token():
+    pass
 
 
 

@@ -25,7 +25,7 @@ class MinioUtils:
         print("endpoint repr =", repr(endpoint))
         print("endpoint type =", type(endpoint))
         print("secure =", secure)
-        
+
         self.bucket_name = bucket_name
 
         self.client = Minio(
@@ -41,8 +41,9 @@ class MinioUtils:
         if not exists:
             self.client.make_bucket(self.bucket_name)
 
-    def upload_local_file(self, object_name: str, file_path: str, content_type: str) -> ObjectWriteResult:
-
+    def upload_local_file(
+        self, object_name: str, file_path: str, content_type: str
+    ) -> ObjectWriteResult:
         """
         上传本地文件
         """
@@ -51,8 +52,13 @@ class MinioUtils:
             self.bucket_name, object_name, file_path, content_type=content_type
         )
 
-
-    def upload_file(self, object_name: str,data:BinaryIO,length:int, content_type:str = "application/octet-stream"):
+    def upload_file(
+        self,
+        object_name: str,
+        data: BinaryIO,
+        length: int,
+        content_type: str = "application/octet-stream",
+    ):
         """
         上传文件流
         """
@@ -60,59 +66,61 @@ class MinioUtils:
             self.bucket_name, object_name, data, length, content_type
         )
 
-    def file_exists(self,object_name:str) -> bool:
+    def file_exists(self, object_name: str) -> bool:
         """
         检查文件是否存在
         """
         try:
-            self.client.stat_object(self.bucket_name,object_name)
+            self.client.stat_object(self.bucket_name, object_name)
             return True
         except S3Error as exc:
-
             if exc.code == "NoSuchKey":
                 return False
 
             raise
 
-    def get_file_info(self,object_name:str) -> Object:
+    def get_file_info(self, object_name: str) -> Object:
         """
         获取元文件信息
         """
-        return self.client.stat_object(self.bucket_name,object_name)
+        return self.client.stat_object(self.bucket_name, object_name)
 
-    def delete_file(self,object_name:str):
+    def delete_file(self, object_name: str) -> None:
         """
         删除文件
         """
-        return self.client.remove_object(self.bucket_name,object_name)
+        self.client.remove_object(self.bucket_name, object_name)
 
-
-    def download_file(self,object_name:str,file_path:str) -> Object:
+    def download_file(self, object_name: str, file_path: str) -> Object:
         """
         下载文件
         """
-        return self.client.fget_object(self.bucket_name,object_name,file_path)
+        return self.client.fget_object(self.bucket_name, object_name, file_path)
 
-
-    def get_presigned_url(self,object_name:str,expires:timedelta = timedelta(hours=1)):
+    def get_presigned_url(
+        self, object_name: str, expires: timedelta = timedelta(hours=1),content_type: str = "application/octet-stream"
+    ):
         """
         获取预签名url
         """
-        return self.client.presigned_get_object(self.bucket_name,object_name,expires=expires)
+        return self.client.presigned_get_object(
+            self.bucket_name,
+            object_name,
+            expires=expires,
+            response_headers={
+                "response-content-type": content_type,
+                "response-content-disposition": "inline",
+            },
+        )
 
-    def list_objects(self,prefix:str) -> Iterator[Object]:
+    def list_objects(self, prefix: str) -> Iterator[Object]:
         """
         列出文件
         """
-        return self.client.list_objects(
-            self.bucket_name,
-            prefix=prefix,
-            recursive=True
-            )
+        return self.client.list_objects(self.bucket_name, prefix=prefix, recursive=True)
 
 
-
-def generate_object_name(module:str,filename) -> str:
+def generate_object_name(module: str, filename) -> str:
     """
     生成Minio存储对象名称
     """
@@ -123,7 +131,12 @@ def generate_object_name(module:str,filename) -> str:
 
 @lru_cache(maxsize=1)
 def get_minio_client() -> MinioUtils:
-    return MinioUtils(settings.MINIO_URL,settings.MINIO_ACCOUNT,settings.MINIO_PASSWORD,settings.MINIO_BUCKET)
+    return MinioUtils(
+        settings.MINIO_URL,
+        settings.MINIO_ACCOUNT,
+        settings.MINIO_PASSWORD,
+        settings.MINIO_BUCKET,
+    )
 
 
 minio_client = get_minio_client()
