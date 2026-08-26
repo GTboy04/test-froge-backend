@@ -10,6 +10,8 @@ class LoginRequest(BaseSchemas):
 
 class RegisterRequest(BaseSchemas):
 
+    email:str
+
     username:str
 
     password:str

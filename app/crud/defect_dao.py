@@ -79,12 +79,13 @@ class DefectDao(BaseDao):
             .where(*conditions)
             .offset(offset)
             .limit(page_size)
+            .order_by(Defect.belong.asc(),Defect.status.asc(),  Defect.version_id.asc(),Defect.created_at.desc())
         )
 
         count_stmt = (
             select(func.count())
             .select_from(Defect)
-            .where(Defect.project_id == project_id)
+            .where(*conditions)
         )
 
         list_result = await self.db.execute(list_stmt)

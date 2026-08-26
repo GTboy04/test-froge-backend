@@ -81,9 +81,7 @@ async def list_defects(
     page_size: int = Query(default=10, ge=10, le=1000, description="每页数量"),
     project_id: int | None = Query(default=None, ge=1, description="项目id"),
     version_id: int | None = Query(default=None, ge=1, description="版本id"),
-    belong: DefectBelongEnum | None = Query(
-        default=None, ge=1, le=2, description="缺陷归属:\n 1前端\n 2后端"
-    ),
+    belong:Annotated[DefectBelongEnum | None,Query(ge=1,le=2,description="缺陷归属:\n 1前端\n 2后端")] = None,
     keyword: str | None = Query(default=None, description="关键字"),
     status:Annotated[DefectStatusEnum | None,Query(ge=1,le=6,description="缺陷状态: \n 1新建\n 2已分配\n 3处理中\n 4待验证\n 5已修复\n 6已关闭")] = None,
 ):

@@ -37,6 +37,7 @@ class UserServices:
         user_dao = UserDao(db)
         username = register.username
         password = register.password
+        email = register.email
         confirm_password = register.confirm_password
 
         if password != confirm_password:
@@ -51,7 +52,7 @@ class UserServices:
 
         hs_password = hash_password(password=password)
 
-        user = await user_dao.create_user(User(username=username,password_hash=hs_password))
+        user = await user_dao.create_user(User(username=username,password_hash=hs_password,email=email))
 
         return user
 

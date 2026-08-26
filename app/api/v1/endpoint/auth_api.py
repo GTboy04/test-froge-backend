@@ -77,4 +77,7 @@ async def refresh_token():
     pass
 
 
+@router.get("/current_user",response_model=DataResponse[UserResponse])
+async def current_user(current_user:Annotated[User,Depends(get_current_user)]):
+    return success_response(UserResponse().model_validate(current_user))
 

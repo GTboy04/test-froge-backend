@@ -124,7 +124,7 @@ class DefectResponse(BaseSchemas):
 
     creator:SimpleUserResponse = Field(default_factory=SimpleUserResponse,description="创建人")
 
-    assignee:SimpleUserResponse = Field(default_factory=SimpleUserResponse,description="指派人")
+    assignee:SimpleUserResponse | None = Field(default=None ,description="指派人")
 
     # assignee_id:int = Field(default=...,ge=1,description="指派人ID")
 
